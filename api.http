@@ -1,0 +1,151 @@
+### DecodeLabs Backend API — HTTP Test File
+### Use with: VS Code "REST Client" extension  OR  import into Postman/Insomnia
+### Install REST Client: https://marketplace.visualstudio.com/items?itemName=humao.rest-client
+
+@baseUrl = http://localhost:5000
+@token = PASTE_YOUR_TOKEN_HERE
+
+# ─────────────────────────────────────────────
+# HEALTH
+# ─────────────────────────────────────────────
+
+### Server Status
+GET {{baseUrl}}/
+
+### API Directory
+GET {{baseUrl}}/api
+
+# ─────────────────────────────────────────────
+# AUTH
+# ─────────────────────────────────────────────
+
+### Register a new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alice Developer",
+  "email": "alice@decodelabs.tech",
+  "password": "SecurePass1"
+}
+
+###
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@decodelabs.tech",
+  "password": "SecurePass1"
+}
+
+###
+
+### Get my profile (replace token above first)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+###
+
+### Register — validation failure example
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "not-an-email",
+  "password": "weak"
+}
+
+# ─────────────────────────────────────────────
+# POSTS
+# ─────────────────────────────────────────────
+
+### Get all posts
+GET {{baseUrl}}/api/posts
+
+###
+
+### Get all posts — paginated
+GET {{baseUrl}}/api/posts?page=1&limit=5
+
+###
+
+### Get all posts — filtered by tag
+GET {{baseUrl}}/api/posts?tag=nodejs
+
+###
+
+### Get a single post
+GET {{baseUrl}}/api/posts/PASTE_POST_ID_HERE
+
+###
+
+### Create a post (auth required)
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "My First DecodeLabs Post",
+  "content": "This is a production-grade API built during the DecodeLabs Full Stack internship.",
+  "tags": ["nodejs", "api", "decodelabs", "backend"]
+}
+
+###
+
+### Update a post (owner only)
+PUT {{baseUrl}}/api/posts/PASTE_POST_ID_HERE
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Updated Title",
+  "content": "This content has been updated via PUT /api/posts/:id"
+}
+
+###
+
+### Delete a post (owner only)
+DELETE {{baseUrl}}/api/posts/PASTE_POST_ID_HERE
+Authorization: Bearer {{token}}
+
+# ─────────────────────────────────────────────
+# USERS
+# ─────────────────────────────────────────────
+
+### Get all users
+GET {{baseUrl}}/api/users
+
+###
+
+### Get a single user
+GET {{baseUrl}}/api/users/PASTE_USER_ID_HERE
+
+###
+
+### Delete a user (admin only)
+DELETE {{baseUrl}}/api/users/PASTE_USER_ID_HERE
+Authorization: Bearer {{token}}
+
+# ─────────────────────────────────────────────
+# ERROR CASES — test your error handling
+# ─────────────────────────────────────────────
+
+### 404 — route that doesn't exist
+GET {{baseUrl}}/api/doesnotexist
+
+###
+
+### 401 — no token
+POST {{baseUrl}}/api/posts
+Content-Type: application/json
+
+{ "title": "No auth header" }
+
+###
+
+### 401 — invalid token
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer this.is.invalid
